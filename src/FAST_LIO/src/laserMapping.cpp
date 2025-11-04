@@ -535,6 +535,7 @@ void publish_frame_world(rclcpp::Publisher<sensor_msgs::msg::PointCloud2>::Share
     /* 1. make sure you have enough memories
     /* 2. noted that pcd save will influence the real-time performences **/
     /*
+    */
     if (pcd_save_en)
     {
         int size = feats_undistort->points.size();
@@ -561,7 +562,7 @@ void publish_frame_world(rclcpp::Publisher<sensor_msgs::msg::PointCloud2>::Share
             scan_wait_num = 0;
         }
     }
-    */
+    
 }
 
 void publish_frame_body(rclcpp::Publisher<sensor_msgs::msg::PointCloud2>::SharedPtr pubLaserCloudFull_body)

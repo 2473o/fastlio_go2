@@ -4,3 +4,7 @@ install/
 unilidar_fastlio_ros2-ros2.zip
 unilidar-2023-09-22-12-42-04.zip
 unilidar/
+
+.vscode/
+
+src/dddmr_lego_loam
