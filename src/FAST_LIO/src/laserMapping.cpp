@@ -350,45 +350,50 @@ bool   timediff_set_flg = false;
 //     sig_buffer.notify_all();
 // }
 
-sensor_msgs::msg::Imu convertIMUStateToROS(const unitree_go::msg::SportModeState& sport_state) {
+sensor_msgs::msg::Imu convertIMUStateToROS(const unitree_go::msg::SportModeState::ConstSharedPtr sport_state) {
     sensor_msgs::msg::Imu ros_imu;
 
-    ros_imu.header.stamp.sec = sport_state.stamp.sec;  // 使用SportModeState的时间戳
-    ros_imu.header.stamp.nanosec = sport_state.stamp.nanosec;
+    ros_imu.header.stamp.sec = sport_state->stamp.sec;  // 使用SportModeState的时间戳
+    ros_imu.header.stamp.nanosec = sport_state->stamp.nanosec;
 
-    ros_imu.header.frame_id = "imu_link";  // 坐标系ID（根据实际情况修改）
+    ros_imu.header.frame_id = "imu_link";
 
-    // 2. 转换四元数(w, x, y, z)
-    ros_imu.orientation.w = static_cast<double>(sport_state.imu_state.quaternion[0]);
-    ros_imu.orientation.x = static_cast<double>(sport_state.imu_state.quaternion[1]);
-    ros_imu.orientation.y = static_cast<double>(sport_state.imu_state.quaternion[2]);
-    ros_imu.orientation.z = static_cast<double>(sport_state.imu_state.quaternion[3]);
+    // 转换四元数（Unitree [w,x,y,z] → ROS [x,y,z,w]）
+    const auto& quat = sport_state->imu_state.quaternion;
+    ros_imu.orientation.w = quat[0];
+    ros_imu.orientation.x = quat[1];
+    ros_imu.orientation.y = quat[2];
+    ros_imu.orientation.z = quat[3];
 
-    // 3. 姿态协方差（未知，对角线设为-1表示未提供）
+    // 角速度
+    ros_imu.angular_velocity.x = sport_state->imu_state.gyroscope[0];
+    ros_imu.angular_velocity.y = sport_state->imu_state.gyroscope[1];
+    ros_imu.angular_velocity.z = sport_state->imu_state.gyroscope[2];
+
+    // 加速度
+    ros_imu.linear_acceleration.x = sport_state->imu_state.accelerometer[0];
+    ros_imu.linear_acceleration.y = sport_state->imu_state.accelerometer[1];
+    ros_imu.linear_acceleration.z = sport_state->imu_state.accelerometer[2];
+
+    /**
+     * 协方差
+     */
+    // 姿态协方差（未知，对角线设为-1表示未提供）
     std::fill(ros_imu.orientation_covariance.begin(), 
               ros_imu.orientation_covariance.end(), 0.0);
     ros_imu.orientation_covariance[0] = -1.0;  // x轴方差未知
     ros_imu.orientation_covariance[4] = -1.0;  // y轴方差未知
     ros_imu.orientation_covariance[8] = -1.0;  // z轴方差未知
 
-    // 4. 转换角速度（陀螺仪数据）
-    ros_imu.angular_velocity.x = static_cast<double>(sport_state.imu_state.gyroscope[0]);
-    ros_imu.angular_velocity.y = static_cast<double>(sport_state.imu_state.gyroscope[1]);
-    ros_imu.angular_velocity.z = static_cast<double>(sport_state.imu_state.gyroscope[2]);
-
-    // 5. 角速度协方差（未知）
+    // 角速度协方差（未知）
     std::fill(ros_imu.angular_velocity_covariance.begin(), 
               ros_imu.angular_velocity_covariance.end(), 0.0);
     ros_imu.angular_velocity_covariance[0] = -1.0;
     ros_imu.angular_velocity_covariance[4] = -1.0;
     ros_imu.angular_velocity_covariance[8] = -1.0;
 
-    // 6. 转换线加速度（加速度计数据）
-    ros_imu.linear_acceleration.x = static_cast<double>(sport_state.imu_state.accelerometer[0]);
-    ros_imu.linear_acceleration.y = static_cast<double>(sport_state.imu_state.accelerometer[1]);
-    ros_imu.linear_acceleration.z = static_cast<double>(sport_state.imu_state.accelerometer[2]);
 
-    // 7. 线加速度协方差（未知）
+    // 线加速度协方差（未知）
     std::fill(ros_imu.linear_acceleration_covariance.begin(), 
               ros_imu.linear_acceleration_covariance.end(), 0.0);
     ros_imu.linear_acceleration_covariance[0] = -1.0;
@@ -949,12 +954,14 @@ public:
             sub_pcl_pc_ = this->create_subscription<sensor_msgs::msg::PointCloud2>(lid_topic, rclcpp::SensorDataQoS(), standard_pcl_cbk);
         }
 
-      if (p_pre->lidar_type == UTLIDAR){
-        cout<<"fn UTLIDAR"<<endl;
-        sub_sport_state_ = this->create_subscription<unitree_go::msg::SportModeState>(
+        if (p_pre->lidar_type == UTLIDAR){
+            sub_sport_state_ = this->create_subscription<unitree_go::msg::SportModeState>(
                 imu_topic, rclcpp::SensorDataQoS(),
-                [this](const unitree_go::msg::SportModeState::ConstSharedPtr msg) { this->imu_cbk(msg); }
+                [this](const unitree_go::msg::SportModeState::ConstSharedPtr msg) {
+                     this->imu_cbk(msg);
+                }
             );
+            
         } else {
             sub_imu_ = this->create_subscription<sensor_msgs::msg::Imu>(
                 imu_topic, rclcpp::SensorDataQoS(),
@@ -987,6 +994,36 @@ public:
         fout_out.close();
         fout_pre.close();
         fclose(fp);
+
+        /**************** save map ****************/
+        /* 1. make sure you have enough memories
+        /* 2. pcd save will largely influence the real-time performences **/
+        if (pcl_wait_save->size() > 0 && pcd_save_en)
+        {
+            string file_name = string("scans.pcd");
+            string all_points_dir(string(string(ROOT_DIR) + "PCD/") + file_name);
+            pcl::PCDWriter pcd_writer;
+            cout << "current scan saved to /PCD/" << file_name<<endl;
+            pcd_writer.writeBinary(all_points_dir, *pcl_wait_save);
+        }
+
+        if (runtime_pos_log)
+        {
+            vector<double> t, s_vec, s_vec2, s_vec3, s_vec4, s_vec5, s_vec6, s_vec7;    
+            FILE *fp2;
+            string log_dir = root_dir + "/Log/fast_lio_time_log.csv";
+            fp2 = fopen(log_dir.c_str(),"w");
+            fprintf(fp2,"time_stamp, total time, scan point size, incremental time, search time, delete size, delete time, tree size st, tree size end, add point size, preprocess time\n");
+            for (int i = 0;i<time_log_counter; i++){
+                fprintf(fp2,"%0.8f,%0.8f,%d,%0.8f,%0.8f,%d,%0.8f,%d,%d,%d,%0.8f\n",T1[i],s_plot[i],int(s_plot2[i]),s_plot3[i],s_plot4[i],int(s_plot5[i]),s_plot6[i],int(s_plot7[i]),int(s_plot8[i]), int(s_plot10[i]), s_plot11[i]);
+                t.push_back(T1[i]);
+                s_vec.push_back(s_plot9[i]);
+                s_vec2.push_back(s_plot3[i] + s_plot6[i]);
+                s_vec3.push_back(s_plot4[i]);
+                s_vec5.push_back(s_plot[i]);
+            }
+            fclose(fp2);
+        }
     }
 
     void imu_cbk(const unitree_go::msg::SportModeState::ConstSharedPtr msg_in);
@@ -1174,8 +1211,10 @@ private:
     rclcpp::Publisher<nav_msgs::msg::Odometry>::SharedPtr pubOdomAftMapped_;
     rclcpp::Publisher<nav_msgs::msg::Path>::SharedPtr pubPath_;
 
+    // 订阅imu
     rclcpp::Subscription<sensor_msgs::msg::Imu>::SharedPtr sub_imu_;
     rclcpp::Subscription<unitree_go::msg::SportModeState>::SharedPtr sub_sport_state_;
+
     
     rclcpp::Subscription<sensor_msgs::msg::PointCloud2>::SharedPtr sub_pcl_pc_;
     // rclcpp::Subscription<livox_ros_driver2::msg::CustomMsg>::SharedPtr sub_pcl_livox_;
@@ -1200,7 +1239,7 @@ void LaserMappingNode::imu_cbk(const unitree_go::msg::SportModeState::ConstShare
     publish_count ++;
     // cout<<"IMU got at: "<<msg_in.header.stamp.toSec()<<endl;
 
-    sensor_msgs::msg::Imu::SharedPtr msg(new sensor_msgs::msg::Imu(convertIMUStateToROS(*sport_state)));
+    sensor_msgs::msg::Imu::SharedPtr msg(new sensor_msgs::msg::Imu(convertIMUStateToROS(sport_state)));
 
     rclcpp::Time stamp_(sport_state->stamp.sec, sport_state->stamp.nanosec);
     
@@ -1269,35 +1308,6 @@ int main(int argc, char** argv)
 
     if (rclcpp::ok())
         rclcpp::shutdown();
-    /**************** save map ****************/
-    /* 1. make sure you have enough memories
-    /* 2. pcd save will largely influence the real-time performences **/
-    if (pcl_wait_save->size() > 0 && pcd_save_en)
-    {
-        string file_name = string("scans.pcd");
-        string all_points_dir(string(string(ROOT_DIR) + "PCD/") + file_name);
-        pcl::PCDWriter pcd_writer;
-        cout << "current scan saved to /PCD/" << file_name<<endl;
-        pcd_writer.writeBinary(all_points_dir, *pcl_wait_save);
-    }
-
-    if (runtime_pos_log)
-    {
-        vector<double> t, s_vec, s_vec2, s_vec3, s_vec4, s_vec5, s_vec6, s_vec7;    
-        FILE *fp2;
-        string log_dir = root_dir + "/Log/fast_lio_time_log.csv";
-        fp2 = fopen(log_dir.c_str(),"w");
-        fprintf(fp2,"time_stamp, total time, scan point size, incremental time, search time, delete size, delete time, tree size st, tree size end, add point size, preprocess time\n");
-        for (int i = 0;i<time_log_counter; i++){
-            fprintf(fp2,"%0.8f,%0.8f,%d,%0.8f,%0.8f,%d,%0.8f,%d,%d,%d,%0.8f\n",T1[i],s_plot[i],int(s_plot2[i]),s_plot3[i],s_plot4[i],int(s_plot5[i]),s_plot6[i],int(s_plot7[i]),int(s_plot8[i]), int(s_plot10[i]), s_plot11[i]);
-            t.push_back(T1[i]);
-            s_vec.push_back(s_plot9[i]);
-            s_vec2.push_back(s_plot3[i] + s_plot6[i]);
-            s_vec3.push_back(s_plot4[i]);
-            s_vec5.push_back(s_plot[i]);
-        }
-        fclose(fp2);
-    }
 
     return 0;
 }

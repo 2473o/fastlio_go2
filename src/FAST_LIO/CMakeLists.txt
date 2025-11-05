@@ -1,6 +1,10 @@
 cmake_minimum_required(VERSION 3.8)
 project(fast_lio)
 
+if(POLICY CMP0074)
+  cmake_policy(SET CMP0074 NEW)
+endif()
+
 if(NOT CMAKE_BUILD_TYPE)
   set(CMAKE_BUILD_TYPE Release)
 endif()
@@ -64,6 +68,8 @@ find_package(rosidl_default_generators REQUIRED)
 
 # if unitree_go utlidar
 find_package(unitree_go REQUIRED)
+
+find_package(Boost REQUIRED COMPONENTS date_time)
 
 set(dependencies
   rclcpp
