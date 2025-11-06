@@ -1,6 +1,11 @@
 # FAST-LIO2 for Unitree go2
 
-## LICENCE: GPL v2.0
+## TODO list
+
+- `NO EFFECT POINT!` 后odom起飞
+
+- 参考[autonomy_stack_go2#imu-calibration](https://github.com/jizhang-cmu/autonomy_stack_go2/blob/foxy-humble/README.md#imu-calibration)内容 使用雷达自带IMU
+
 
 ## 准备
 
