@@ -1,6 +1,10 @@
 cmake_minimum_required(VERSION 3.8)
 project(fast_lio)
 
+if(POLICY CMP0074)
+  cmake_policy(SET CMP0074 NEW)
+endif()
+
 if(NOT CMAKE_BUILD_TYPE)
   set(CMAKE_BUILD_TYPE Release)
 endif()
@@ -8,8 +12,12 @@ endif()
 ADD_COMPILE_OPTIONS(-std=c++14)
 ADD_COMPILE_OPTIONS(-std=c++14)
 set(CMAKE_CXX_FLAGS "-std=c++14 -O3")
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+# add_definitions(-DROOT_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}/\")
 
-add_definitions(-DROOT_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}/\")
+set(ROOT_DIR "${CMAKE_CURRENT_SOURCE_DIR}/")
+add_definitions(-DROOT_DIR=\"${ROOT_DIR}\")
+message("ROOT_DIR = ${ROOT_DIR}")
 
 set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -fexceptions")
 set(CMAKE_CXX_STANDARD 14)
@@ -65,6 +73,8 @@ find_package(rosidl_default_generators REQUIRED)
 # if unitree_go utlidar
 find_package(unitree_go REQUIRED)
 
+find_package(Boost REQUIRED COMPONENTS date_time)
+
 set(dependencies
   rclcpp
   rclcpp_components
@@ -96,7 +106,13 @@ rosidl_generate_interfaces(${PROJECT_NAME}
 )
 ament_export_dependencies(rosidl_default_runtime)
 
-add_executable(fastlio_mapping src/laserMapping.cpp include/ikd-Tree/ikd_Tree.cpp src/preprocess.cpp)
+add_executable(fastlio_mapping
+  src/laserMapping.cpp 
+  include/ikd-Tree/ikd_Tree.cpp 
+  src/preprocess.cpp
+  src/parameters.cpp
+)
+
 target_include_directories(fastlio_mapping PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<INSTALL_INTERFACE:include>

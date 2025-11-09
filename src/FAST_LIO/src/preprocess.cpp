@@ -32,9 +32,7 @@ Preprocess::Preprocess() : feature_enabled(0), lidar_type(AVIA), blind(0.01), po
   smallp_intersect = cos(smallp_intersect / 180 * M_PI);
 }
 
-Preprocess::~Preprocess()
-{
-}
+Preprocess::~Preprocess(){}
 
 void Preprocess::set(bool feat_en, int lid_type, double bld, int pfilt_num)
 {
@@ -84,7 +82,6 @@ void Preprocess::process(const sensor_msgs::msg::PointCloud2::UniquePtr &msg, Po
     case MID360:
       mid360_handler(msg);
       break;
-
     default:
       default_handler(msg);
       break;

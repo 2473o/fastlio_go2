@@ -17,7 +17,8 @@ enum LID_TYPE
   VELO16 = 2,
   OUST64 = 3,
   MID360 = 4,
-  UTLIDAR = 5
+  UTLIDAR = 5,
+  UTLIDAR_L1 = 6
 };  //{1, 2, 3}
 enum TIME_UNIT
 {
