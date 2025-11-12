@@ -13,7 +13,7 @@
         # ================== Sensor Topics ==================
         common:
             lid_topic: "/utlidar/cloud_deskewed"     # Lidar,  odom frame的去畸变点云
-            lio_deskewed: false                  # false: 使用外部去畸变点云，true: 使用内部去畸变功能
+            lio_deskewed: false                  # false: 使用外部去畸变点云，true: 使用内部去畸变功能 todo
 
             imu_topic: "/sportmodestate"    # 无法直接获取go2
                                             # imu数据需要从/sportmodestate 采集 配置lidar_type: 5 UTLIDAR

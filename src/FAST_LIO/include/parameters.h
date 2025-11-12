@@ -31,9 +31,11 @@ extern vector<double> extrinT, extrinR;
 // pcd save
 extern bool pcd_save_en;
 extern int pcd_save_interval;
+extern std::string world_frame;
+extern std::string body_frame;
 
 // extern string root_dir;
 
-extern shared_ptr<Preprocess> p_pre;
+// extern shared_ptr<Preprocess> p_pre;
 
-void readParameters(rclcpp::Node::SharedPtr node);
+void readParameters(rclcpp::Node::SharedPtr node, shared_ptr<Preprocess> p_pre);

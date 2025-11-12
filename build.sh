@@ -1,4 +1,4 @@
-# rm -rf build install log
+rm -rf build install log
 
 . $HOME/ros2_ws/install/setup.bash
 
@@ -20,6 +20,7 @@ export Sophus_INCLUDE_DIRS=$Sophus_ROOT/include
 ROOT_DIR=$(cd $(dirname "$0"); pwd)
 
 colcon build --symlink-install --merge-install --base-paths $ROOT_DIR/src \
+ --cmake-clean-first \
  --cmake-args \
  -GNinja \
  -DCMAKE_CXX_COMPILER_LAUNCHER=ccache

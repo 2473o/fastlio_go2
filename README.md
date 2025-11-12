@@ -2,14 +2,14 @@
 
 ## TODO list
 
-- `NO EFFECT POINT!` 后odom起飞
+- `NO EFFECT POINT!` 后odom起飞, 有效点太少
 
-- 参考[autonomy_stack_go2#imu-calibration](https://github.com/jizhang-cmu/autonomy_stack_go2/blob/foxy-humble/README.md#imu-calibration)内容 使用雷达自带IMU
-
+- ~~参考[autonomy_stack_go2#imu-calibration](https://github.com/jizhang-cmu/autonomy_stack_go2/blob/foxy-humble/README.md#imu-calibration)内容 使用雷达自带IMU~~
 
 ## 准备
 
 ### 1. deb package
+
 > 注意: 当前pcl版本为1.15,  可以使用1.12 (humble ubuntu 22.04源)
 
 ```shell
