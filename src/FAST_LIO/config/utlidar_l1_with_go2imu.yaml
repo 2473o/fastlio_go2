@@ -16,6 +16,7 @@
             lid_topic: "/utlidar/cloud"     # Lidar 原始点云话题
             # imu_topic: "/utlidar/imu"     # Lidar IMU话题 一动就飞
             imu_topic: "/sportmodestate"    # 无法直接获取go2 imu数据需要从/sportmodestate 采集 配置lidar_type: 5 UTLIDAR
+            # go2_sport_mode: true
             # imu_topic: "/imu"             # 如果是/lowstate Head不带stamp
 
             time_sync_en: false                    # 关闭内部时间同步

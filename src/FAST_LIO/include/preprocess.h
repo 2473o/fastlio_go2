@@ -16,8 +16,8 @@ enum LID_TYPE
   VELO16 = 2,
   OUST64 = 3,
   MID360 = 4,
-  UTLIDAR = 5,
-  UTLIDAR_L1 = 6
+  ROBOSENSE = 5,
+  UTLIDAR = 6,
 };  //{1, 2, 3}
 enum TIME_UNIT
 {
@@ -133,6 +133,25 @@ POINT_CLOUD_REGISTER_POINT_STRUCT(livox_ros::LivoxPointXyzrtl,
     (uint8_t, line, line)
 )
 
+namespace robosense_ros {
+    struct Point {
+        PCL_ADD_POINT4D
+        PCL_ADD_INTENSITY;
+        uint16_t ring;
+        double timestamp;
+        EIGEN_MAKE_ALIGNED_OPERATOR_NEW
+    } EIGEN_ALIGN16;
+}
+POINT_CLOUD_REGISTER_POINT_STRUCT (
+        robosense_ros::Point,
+        (float, x, x)
+        (float, y, y)
+        (float, z, z)
+        (float, intensity, intensity)
+        (uint16_t, ring, ring)
+        (double, timestamp, timestamp)
+)
+
 class Preprocess
 {
   public:
@@ -160,6 +179,11 @@ private:
   void oust64_handler(const sensor_msgs::msg::PointCloud2::UniquePtr &msg);
   void velodyne_handler(const sensor_msgs::msg::PointCloud2::UniquePtr &msg);
   void mid360_handler(const sensor_msgs::msg::PointCloud2::UniquePtr &msg);
+  
+
+  void robosense_handler(const sensor_msgs::msg::PointCloud2::UniquePtr &msg,
+                                      int i_sub_cloud, int num_sub_cloud, double & start_time, double & end_time);
+
   void default_handler(const sensor_msgs::msg::PointCloud2::UniquePtr &msg);
   void give_feature(PointCloudXYZI &pl, vector<orgtype> &types);
   void pub_func(PointCloudXYZI &pl, const rclcpp::Time &ct);
