@@ -70,8 +70,6 @@ find_package(pcl_conversions REQUIRED)
 find_package(livox_ros_driver2 REQUIRED)
 find_package(rosidl_default_generators REQUIRED)
 
-# if unitree_go utlidar
-find_package(unitree_go REQUIRED)
 
 find_package(Boost REQUIRED COMPONENTS date_time)
 
@@ -86,7 +84,6 @@ set(dependencies
   visualization_msgs
   pcl_ros
   pcl_conversions
-  unitree_go
   livox_ros_driver2
 )
 

@@ -66,8 +66,6 @@
 #include "parameters.h"
 #include "utils.hpp"
 
-#include <unitree_go/msg/sport_mode_state.hpp>
-
 #define INIT_TIME           (0.1)
 #define LASER_POINT_COV     (0.001)
 #define MAXN                (720000)
@@ -358,56 +356,6 @@ void livox_pcl_cbk(const livox_ros_driver2::msg::CustomMsg::UniquePtr msg)
     mtx_buffer.unlock();
     sig_buffer.notify_all();
 }
-
-sensor_msgs::msg::Imu convertIMUStateToROS(const unitree_go::msg::SportModeState& sport_state) {
-    sensor_msgs::msg::Imu ros_imu;
-
-    ros_imu.header.stamp.sec = sport_state.stamp.sec;  // 使用SportModeState的时间戳
-    ros_imu.header.stamp.nanosec = sport_state.stamp.nanosec;
-
-    // ros_imu.header.frame_id = "imu_link";  // 坐标系ID（根据实际情况修改）
-    ros_imu.header.frame_id = "base_link";
-
-    // 2. 转换四元数(w, x, y, z)
-    ros_imu.orientation.w = static_cast<double>(sport_state.imu_state.quaternion[0]);
-    ros_imu.orientation.x = static_cast<double>(sport_state.imu_state.quaternion[1]);
-    ros_imu.orientation.y = static_cast<double>(sport_state.imu_state.quaternion[2]);
-    ros_imu.orientation.z = static_cast<double>(sport_state.imu_state.quaternion[3]);
-
-    // 3. 姿态协方差（未知，对角线设为-1表示未提供）
-    std::fill(ros_imu.orientation_covariance.begin(), 
-              ros_imu.orientation_covariance.end(), 0.0);
-    ros_imu.orientation_covariance[0] = -1.0;  // x轴方差未知
-    ros_imu.orientation_covariance[4] = -1.0;  // y轴方差未知
-    ros_imu.orientation_covariance[8] = -1.0;  // z轴方差未知
-
-    // 4. 转换角速度（陀螺仪数据）
-    ros_imu.angular_velocity.x = static_cast<double>(sport_state.imu_state.gyroscope[0]);
-    ros_imu.angular_velocity.y = static_cast<double>(sport_state.imu_state.gyroscope[1]);
-    ros_imu.angular_velocity.z = static_cast<double>(sport_state.imu_state.gyroscope[2]);
-
-    // 5. 角速度协方差（未知）
-    std::fill(ros_imu.angular_velocity_covariance.begin(), 
-              ros_imu.angular_velocity_covariance.end(), 0.0);
-    ros_imu.angular_velocity_covariance[0] = -1.0;
-    ros_imu.angular_velocity_covariance[4] = -1.0;
-    ros_imu.angular_velocity_covariance[8] = -1.0;
-
-    // 6. 转换线加速度（加速度计数据）
-    ros_imu.linear_acceleration.x = static_cast<double>(sport_state.imu_state.accelerometer[0]);
-    ros_imu.linear_acceleration.y = static_cast<double>(sport_state.imu_state.accelerometer[1]);
-    ros_imu.linear_acceleration.z = static_cast<double>(sport_state.imu_state.accelerometer[2]);
-
-    // 7. 线加速度协方差（未知）
-    std::fill(ros_imu.linear_acceleration_covariance.begin(), 
-              ros_imu.linear_acceleration_covariance.end(), 0.0);
-    ros_imu.linear_acceleration_covariance[0] = -1.0;
-    ros_imu.linear_acceleration_covariance[4] = -1.0;
-    ros_imu.linear_acceleration_covariance[8] = -1.0;
-
-    return ros_imu;
-}
-
 
 double lidar_mean_scantime = 0.0;
 int    scan_num = 0;
@@ -848,7 +796,6 @@ public:
 
     void init();
 
-    void imu_cbk(const unitree_go::msg::SportModeState::ConstSharedPtr msg_in);
     void imu_cbk(const sensor_msgs::msg::Imu::UniquePtr msg_in);
 
 private:
@@ -1034,7 +981,6 @@ private:
     rclcpp::Publisher<nav_msgs::msg::Path>::SharedPtr pubPath_;
 
     rclcpp::Subscription<sensor_msgs::msg::Imu>::SharedPtr sub_imu_;
-    rclcpp::Subscription<unitree_go::msg::SportModeState>::SharedPtr sub_sport_state_;
     
     rclcpp::Subscription<sensor_msgs::msg::PointCloud2>::SharedPtr sub_pcl_pc_;
     rclcpp::Subscription<livox_ros_driver2::msg::CustomMsg>::SharedPtr sub_pcl_livox_;
@@ -1121,16 +1067,13 @@ void LaserMappingNode::init(){
 
     if (p_pre->lidar_type == UTLIDAR){
         cout<<"fn UTLIDAR"<<endl;
-        sub_sport_state_ = this->create_subscription<unitree_go::msg::SportModeState>(
-            imu_topic, rclcpp::SensorDataQoS(),
-            [this](const unitree_go::msg::SportModeState::ConstSharedPtr msg) { this->imu_cbk(msg); }
-        );
-    } else {
-        sub_imu_ = this->create_subscription<sensor_msgs::msg::Imu>(
-            imu_topic, rclcpp::SensorDataQoS(),
-            [this](sensor_msgs::msg::Imu::UniquePtr msg) { this->imu_cbk(std::move(msg)); }
-        );
     }
+
+    sub_imu_ = this->create_subscription<sensor_msgs::msg::Imu>(
+        imu_topic, rclcpp::SensorDataQoS(),
+        [this](sensor_msgs::msg::Imu::UniquePtr msg) { this->imu_cbk(std::move(msg)); }
+    );
+
 
     pubLaserCloudFull_ = this->create_publisher<sensor_msgs::msg::PointCloud2>("/cloud_registered", 20);
     pubLaserCloudFull_body_ = this->create_publisher<sensor_msgs::msg::PointCloud2>("/cloud_registered_body", 20);
@@ -1150,38 +1093,6 @@ void LaserMappingNode::init(){
     map_save_srv_ = this->create_service<std_srvs::srv::Trigger>("map_save", std::bind(&LaserMappingNode::map_save_callback, this, std::placeholders::_1, std::placeholders::_2));
 
     RCLCPP_INFO(this->get_logger(), "Node init finished.");
-}
-
-void LaserMappingNode::imu_cbk(const unitree_go::msg::SportModeState::ConstSharedPtr sport_state){
-    publish_count ++;
-    // cout<<"IMU got at: "<<msg_in.header.stamp.toSec()<<endl;
-
-    sensor_msgs::msg::Imu::SharedPtr msg(new sensor_msgs::msg::Imu(convertIMUStateToROS(*sport_state)));
-
-    rclcpp::Time stamp_(sport_state->stamp.sec, sport_state->stamp.nanosec);
-    
-    msg->header.stamp = get_ros_time(get_time_sec(stamp_) - time_diff_lidar_to_imu);
-    if (abs(timediff_lidar_wrt_imu) > 0.1 && time_sync_en)
-    {
-        msg->header.stamp = 
-        rclcpp::Time(timediff_lidar_wrt_imu + get_time_sec(stamp_));
-    }
-
-    double timestamp = get_time_sec(msg->header.stamp);
-
-    mtx_buffer.lock();
-
-    if (timestamp < last_timestamp_imu)
-    {
-        std::cerr << "lidar loop back, clear buffer" << std::endl;
-        imu_buffer.clear();
-    }
-
-    last_timestamp_imu = timestamp;
-
-    imu_buffer.push_back(msg);
-    mtx_buffer.unlock();
-    sig_buffer.notify_all();
 }
 
 

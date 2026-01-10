@@ -6,5 +6,4 @@ unilidar-2023-09-22-12-42-04.zip
 unilidar/
 
 .vscode/
-
-src/dddmr_lego_loam
+open3d_loc/

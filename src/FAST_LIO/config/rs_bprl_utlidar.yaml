@@ -1,4 +1,4 @@
-/**:
+/**: # This is feature file: For Multiple LiDAR
     ros__parameters:
         feature_extract_enable: false
         point_filter_num: 4

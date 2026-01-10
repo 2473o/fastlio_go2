@@ -1,11 +1,5 @@
 # FAST-LIO2 for Unitree go2
 
-## TODO list
-
-- `NO EFFECT POINT!` 后odom起飞, 有效点太少
-
-- ~~参考[autonomy_stack_go2#imu-calibration](https://github.com/jizhang-cmu/autonomy_stack_go2/blob/foxy-humble/README.md#imu-calibration)内容 使用雷达自带IMU~~
-
 ## 准备
 
 ### 1. deb package
@@ -43,4 +37,27 @@ mkdir build && cd build
 cmake .. -DCMAKE_INSTALL_PREFIX=../install -DCMAKE_BUILD_TYPE=Release -GNinja
 ninja
 ninja install
+```
+
+### 编译package
+
+```shell
+colcon build --symlink-install --packages-select fastlio_go2 go2_driver
+source install/setup.bash
+```
+
+[scripts](scripts) 脚本文件仅供参考，请根据自身情况自行修改
+
+## 运行
+
+Terminal 1:
+
+```shell
+ros2 launch go2_driver go2_driver.launch.py
+```
+
+Terminal 2:
+
+```shell
+ros2 launch fastlio_go2 fastlio_go2.launch.py
 ```

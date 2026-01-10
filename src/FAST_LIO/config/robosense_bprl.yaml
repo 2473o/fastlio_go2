@@ -31,7 +31,7 @@
             b_gyr_cov: 0.0001
             fov_degree: 360.0
             det_range: 100.0
-            extrinsic_est_en:  true      # true: enable the online estimation of IMU-LiDAR exrinsic,
+            extrinsic_est_en:  false      # true: enable the online estimation of IMU-LiDAR exrinsic,
             extrinsic_T: [0.1710, 0.0, 0.0908] # from https://support.unitree.com/home/zh/developer/SLAM%20and%20Navigation_service XT-16
             extrinsic_R: [1.0, 0.0, 0.0, 
                         0.0, 1.0, 0.0, 
