@@ -555,6 +555,14 @@ void Preprocess::mid360_handler(const sensor_msgs::msg::PointCloud2::UniquePtr &
   }
 }
 
+/**
+ * robosense_handler
+ * 
+ * Code From https://github.com/RuanJY/robosense_fast_lio
+ * source function: robosenseM1_handler
+ * ros2 branch : https://github.com/KiiiLin/fast_lio_robosenseAiry
+ * Thanks to RuanJY and KiiiLin
+ */
 void Preprocess::robosense_handler(const sensor_msgs::msg::PointCloud2::UniquePtr &msg,
                                      int i_sub_cloud, int num_sub_cloud, double & start_time, double & end_time)
 {
@@ -780,7 +788,6 @@ void Preprocess::robosense_handler(const sensor_msgs::msg::PointCloud2::UniquePt
 }
 
 
-
 void Preprocess::default_handler(const sensor_msgs::msg::PointCloud2::UniquePtr &msg)
 {
   pl_surf.clear();
@@ -813,7 +820,6 @@ void Preprocess::default_handler(const sensor_msgs::msg::PointCloud2::UniquePtr 
   }
 }
 
-// void Preprocess::give_feature(pcl::PointCloud<PointType>& pl, vector<orgtype>& types)
 void Preprocess::give_feature(PointCloudXYZI &pl, vector<orgtype> &types)
 {
   int plsize = pl.size();

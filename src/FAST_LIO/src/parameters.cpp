@@ -12,7 +12,6 @@ bool   scan_pub_en = false, dense_pub_en = false, scan_body_pub_en = false;
 bool lio_deskewed = true;
 bool   runtime_pos_log = false, pcd_save_en = false, time_sync_en = false, extrinsic_est_en = true, path_en = true;
 bool effect_pub_en = false, map_pub_en = false;
-// string root_dir = ;
 float DET_RANGE = 300.0f;
 
 double fov_deg = 0;
@@ -23,8 +22,6 @@ double filter_size_corner_min = 0, filter_size_surf_min = 0, filter_size_map_min
 
 vector<double> extrinT(3, 0.0);
 vector<double> extrinR(9, 0.0);
-
-// shared_ptr<Preprocess> p_pre;
 
 template<typename T>
 /**
@@ -40,8 +37,7 @@ void declare_and_get_parameter(rclcpp::Node::SharedPtr node, std::string name, T
 }
 
 void readParameters(rclcpp::Node::SharedPtr node, shared_ptr<Preprocess> p_pre)
-{       
-
+{
     declare_and_get_parameter<std::string>(node, "common.lid_topic", lid_topic, "/livox/lidar");
     declare_and_get_parameter<std::string>(node, "common.imu_topic", imu_topic, "/livox/imu");
     declare_and_get_parameter<std::string>(node, "common.world_frame", world_frame, "map");

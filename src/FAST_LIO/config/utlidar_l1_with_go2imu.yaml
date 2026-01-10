@@ -13,8 +13,8 @@
 
         # ================== Sensor Topics ==================
         common:
-            lid_topic: "/utlidar/cloud"     # Lidar 原始点云话题
-            imu_topic: "/imu"    # 无法直接获取go2 imu数据需要从/sportmodestate 采集
+            lid_topic: "/utlidar/cloud"            # Lidar 原始点云话题
+            imu_topic: "/imu"                      # 无法直接获取go2 imu数据需要从/sportmodestate /lowstate 采集
 
             time_sync_en: false                    # 关闭内部时间同步
             time_offset_lidar_to_imu: 0.0          # IMU到LiDAR时间偏移（与您配置的time_lag_imu_to_lidar取反）
@@ -32,9 +32,9 @@
         mapping:
             # IMU参数
             imu_en: true                          # 启用IMU
-            # imu_time_inte: 0.004                  # IMU采样间隔（1/frequency） 1/ lidar imu
-            imu_time_inte: 0.003333                 # 1/300HZ /sportmodestate
-            # imu_time_inte: 0.002                    # 1/500HZ /lowstate
+            # imu_time_inte: 0.004                # IMU采样间隔（1/frequency） 1/ lidar imu
+            imu_time_inte: 0.003333               # 1/300HZ /sportmodestate
+            # imu_time_inte: 0.002                # 1/500HZ /lowstate
             acc_cov: 0.1                          # 加速度计噪声协方差
             gyr_cov: 0.1                          # 陀螺仪噪声协方差
             b_acc_cov: 0.0001                     # 加速度计零偏噪声
