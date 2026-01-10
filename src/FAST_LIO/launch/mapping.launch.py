@@ -32,7 +32,8 @@ def generate_launch_description():
     )
     decalre_config_file_cmd = DeclareLaunchArgument(
         'config_file',
-        default_value='mid360.yaml',
+        # default_value='mid360.yaml',
+        default_value='robosense_bprl.yaml',
         # default_value='utlidar_l1_with_go2imu.yaml',
         description='Config file'
     )
